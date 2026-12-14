@@ -1,0 +1,9 @@
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    globalSetup: ['./lab/tests/setup.ts'],
+    fileParallelism: false,
+    sequence: { concurrent: false },
+  },
+});
