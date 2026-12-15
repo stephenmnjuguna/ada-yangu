@@ -221,3 +221,52 @@ concurrent inserts with SAME external_ref -> exactly one succeeds
 ```
 
 Restoring `schema.sql` with `git restore` brings all 7 tests back to green.
+
+## Phase 2 — confirmPayment and FOR UPDATE proof
+
+Six tests for the ledger engine (`src/ledger/confirm.ts`), including the
+20-concurrent-confirms race on a single 500 KES payment. Expected result: 5 of 20
+succeed (each allocates 100 KES), 15 rejected.
+
+Result: 18 tests passing (12 schema + 6 engine).
+
+### Break-it evidence
+
+Removing `FOR UPDATE` from the payment lock in `confirm.ts` causes the
+"FOR UPDATE proof" test to fail — without the lock, concurrent confirms
+race past the allocation-sum trigger and more than 5 succeed:
+
+```
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mF:/WebProjects/ada-yangu[39m
+
+ [32mΓ£ô[39m lab/tests/phase1.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 6801[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m1. append-only: ledger_entries UPDATE and DELETE rejected [33m712[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m2. reversal offsets without deleting (balance = 0, both rows survive) [33m462[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m3. duplicate external_ref on incoming_payments rejected (sequential) [33m439[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m4. 50 concurrent incoming_payments -> all 50 rows survive [33m1043[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m5. 20 concurrent inserts with SAME external_ref -> exactly one succeeds [33m876[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m6. second reversal of same original rejected [33m456[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m7. DEPOSIT must be positive (CHECK) [33m433[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m8. reversal amount must equal negative of original (trigger) [33m389[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m9. a reversal cannot itself be reversed [33m392[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m10. allocation sum must not exceed payment amount [33m601[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m11. split allocation across two siblings works; status becomes FULLY_ALLOCATED [33m546[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m Phase 1 - four-table schema invariants[2m > [22m12. rejected match does not delete the payment; status becomes UNMATCHED [33m447[2mms[22m[39m
+ [32mΓ£ô[39m lab/tests/confirm.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 4522[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m confirmPayment[2m > [22mhappy path: single allocation, full payment [33m883[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m confirmPayment[2m > [22mpartial allocation: 500 of 2000, status PARTIALLY_ALLOCATED [33m491[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m confirmPayment[2m > [22msplit allocation across two siblings [33m404[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m confirmPayment[2m > [22mrejects over-allocation and rolls back completely [33m376[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m confirmPayment[2m > [22mFOR UPDATE proof: 20 concurrent confirms on same 500 payment -> exactly 5 succeed [33m960[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m confirmPayment[2m > [22mconcurrent confirms on different payments to same student all succeed [33m1404[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 13:28:08
+[2m   Duration [22m 15.04s[2m (transform 261ms, setup 0ms, collect 550ms, tests 11.32s, environment 1ms, prepare 673ms)[22m
+
+
+```
+
+Restoring `confirm.ts` with `git restore` brings all 18 tests back to green.

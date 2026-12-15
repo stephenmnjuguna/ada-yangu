@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { pool } from './helpers';
 import {
   seedBasicOrg,
@@ -17,7 +17,6 @@ async function truncateAll() {
 
 describe('Phase 1 - four-table schema invariants', () => {
   beforeEach(async () => { await truncateAll(); });
-  afterAll(async () => { await pool.end(); });
 
   it('1. append-only: ledger_entries UPDATE and DELETE rejected', async () => {
     const { schoolId, studentAId } = await seedBasicOrg();
