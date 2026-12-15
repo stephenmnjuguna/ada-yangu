@@ -1,0 +1,85 @@
+// Shapes mirror the JSON returned by the backend routes in src/http/routes/*.
+// Field names and nullability match src/review/classify.ts,
+// src/ledger/balance.ts and src/ledger/confirm.ts.
+
+export type Classification = 'GREEN' | 'AMBER' | 'RED';
+
+export interface ClassifiedPayment {
+  paymentId: string;
+  amountMinor: number;
+  externalRef: string;
+  accountReference: string | null;
+  payerPhone: string | null;
+  receivedAt: string;
+  classification: Classification;
+  reason: string;
+  suggestedStudentIds: string[];
+}
+
+/** One row of GET /api/queue — the backend item shape is ClassifiedPayment. */
+export type QueueItem = ClassifiedPayment;
+
+export interface QueueCounts {
+  green: number;
+  amber: number;
+  red: number;
+}
+
+export interface QueueResult {
+  items: QueueItem[];
+  counts: QueueCounts;
+}
+
+/**
+ * One incoming payment. Based on the incoming_payments columns the queue
+ * and confirm code read; there is no GET /api/payments/:paymentId route yet.
+ * TODO(backend): confirm this shape against a single-payment endpoint.
+ */
+export interface Payment {
+  paymentId: string;
+  amountMinor: number;
+  externalRef: string;
+  accountReference: string | null;
+  payerPhone: string | null;
+  receivedAt: string;
+}
+
+/**
+ * A learner. Based on the students table columns; no student-list route
+ * exists yet, so fields beyond the ID are provisional.
+ * TODO(backend): confirm this shape against a students endpoint.
+ */
+export interface Student {
+  studentId: string;
+  schoolId: string;
+  admissionNo: string;
+  name: string;
+  gradeLevelId: string | null;
+  isActive: boolean;
+}
+
+/**
+ * JSON shape of GET /api/students/:studentId/balance.
+ * Amounts are strings because the backend serializes BigInt to string.
+ * Note: despite the "Minor" suffix, values are whole KES units
+ * (2000 means KES 2,000) for the pilot — see src/lib/format.ts.
+ */
+export interface Balance {
+  studentId: string;
+  obligationMinor: string;
+  paidMinor: string;
+  balanceMinor: string;
+}
+
+export interface ConfirmAllocation {
+  studentId: string;
+  amountMinor: number;
+  feeBillId?: string | null;
+  notes?: string;
+}
+
+export interface ConfirmPaymentResult {
+  paymentId: string;
+  allocations: Array<{ allocationId: string; studentId: string; amountMinor: number }>;
+  ledgerEntries: Array<{ entryId: string; studentId: string; amountMinor: number }>;
+}
