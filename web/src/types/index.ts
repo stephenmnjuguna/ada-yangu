@@ -78,6 +78,34 @@ export interface ConfirmAllocation {
   notes?: string;
 }
 
+/**
+ * Parent statement. There is no statement endpoint yet, so this shape is a
+ * proposal for the backend, not a mirror:
+ *
+ *   GET /api/statements/:token
+ *   -> { obligationMinor, confirmedMinor, pendingMinor, balanceMinor,
+ *        deposits: [{ externalRef, amountMinor, receivedAt, status }] }
+ *
+ * `token` should be an opaque, server-signed, expiring link token — never
+ * a raw student ID, which would let anyone guess another learner's page.
+ * Amounts are whole KES units (or their string form), as elsewhere.
+ * TODO(backend): confirm this shape against a statement endpoint.
+ */
+export interface StatementDeposit {
+  externalRef: string;
+  amountMinor: number | string;
+  receivedAt: string;
+  status: 'CONFIRMED' | 'PENDING';
+}
+
+export interface Statement {
+  obligationMinor: number | string;
+  confirmedMinor: number | string;
+  pendingMinor: number | string;
+  balanceMinor: number | string;
+  deposits: StatementDeposit[];
+}
+
 export interface ConfirmPaymentResult {
   paymentId: string;
   allocations: Array<{ allocationId: string; studentId: string; amountMinor: number }>;
