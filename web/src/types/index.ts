@@ -111,3 +111,27 @@ export interface ConfirmPaymentResult {
   allocations: Array<{ allocationId: string; studentId: string; amountMinor: number }>;
   ledgerEntries: Array<{ entryId: string; studentId: string; amountMinor: number }>;
 }
+
+export type UserRole = 'BURSAR' | 'SUPERVISOR' | 'ADMIN';
+
+/**
+ * Signed-in user from POST /api/auth/login and GET /api/auth/me.
+ * GET /api/auth/me also returns a sessionId, which the frontend drops.
+ * Kept in memory only — never in localStorage; /api/auth/me re-establishes
+ * it from the HttpOnly session cookie after a reload.
+ */
+export interface AuthUser {
+  userId: string;
+  schoolId: string;
+  role: UserRole;
+  name: string;
+}
+
+export interface LoginResponse {
+  ok: true;
+  user: AuthUser;
+}
+
+export interface MeResponse {
+  user: AuthUser;
+}

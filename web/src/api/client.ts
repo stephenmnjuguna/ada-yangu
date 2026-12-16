@@ -1,7 +1,9 @@
-// Thin fetch wrapper. Nothing calls this yet — auth is not wired on the
-// backend, so pages render empty states and leave TODOs where fetches go.
+// Thin fetch wrapper. Auth routes (/api/auth/*) are wired; other pages
+// still render empty states and leave TODOs where fetches go.
 // Base URL comes from VITE_API_BASE_URL; empty means "same origin" and the
-// Vite dev proxy forwards /api to http://localhost:3000.
+// Vite dev proxy forwards /api to http://localhost:3000. Every request
+// sends credentials so the HttpOnly session cookie rides along — the
+// cookie is the session, and no token is kept in web storage.
 
 const baseUrl: string = import.meta.env.VITE_API_BASE_URL ?? '';
 
@@ -32,6 +34,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   try {
     res = await fetch(`${baseUrl}${path}`, {
       ...init,
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         ...init?.headers,

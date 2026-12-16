@@ -1,6 +1,21 @@
-import { Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 
 export function Layout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
+  }
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <a
@@ -10,11 +25,27 @@ export function Layout() {
         Skip to main content
       </a>
       <header className="border-b-4 border-emerald-800 bg-emerald-900 text-white">
-        <div className="mx-auto w-full max-w-3xl px-4 py-4">
-          <p className="text-2xl font-bold leading-tight">AdaYangu</p>
-          <p className="text-sm text-emerald-100">
-            School Fee Micro-payment &amp; Tracking System
-          </p>
+        <div className="mx-auto flex w-full max-w-3xl flex-wrap items-start justify-between gap-3 px-4 py-4">
+          <div>
+            <p className="text-2xl font-bold leading-tight">AdaYangu</p>
+            <p className="text-sm text-emerald-100">
+              School Fee Micro-payment &amp; Tracking System
+            </p>
+          </div>
+          {user !== null && (
+            <div className="flex items-center gap-3">
+              <p className="text-sm font-semibold text-emerald-50">{user.name}</p>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                aria-label={`Log out ${user.name}`}
+                className="border border-emerald-100 bg-emerald-800 px-3 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-white"
+              >
+                {isLoggingOut ? 'Logging out…' : 'Logout'}
+              </button>
+            </div>
+          )}
         </div>
       </header>
       <main id="main-content" className="mx-auto w-full max-w-3xl px-4 py-6">

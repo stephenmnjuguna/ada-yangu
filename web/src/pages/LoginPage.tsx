@@ -1,5 +1,25 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ApiError, apiPost } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
+import type { LoginResponse } from '../types';
+
+/** Intended destination preserved by RequireAuth, as a path string. */
+function intendedPath(state: unknown): string {
+  if (typeof state === 'string' && state.startsWith('/')) {
+    return state;
+  }
+  if (state !== null && typeof state === 'object' && 'pathname' in state) {
+    const from = state as { pathname?: unknown; search?: unknown; hash?: unknown };
+    if (typeof from.pathname === 'string' && from.pathname.startsWith('/')) {
+      const search = typeof from.search === 'string' ? from.search : '';
+      const hash = typeof from.hash === 'string' ? from.hash : '';
+      return `${from.pathname}${search}${hash}`;
+    }
+  }
+  return '/queue';
+}
 
 interface FieldErrors {
   phone?: string;
@@ -7,6 +27,9 @@ interface FieldErrors {
 }
 
 export function LoginPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { refresh } = useAuth();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -41,11 +64,23 @@ export function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      // TODO(auth): POST phone + password to the backend login endpoint and
-      // store the returned session. No login route exists yet, so no fetch
-      // is made here — an API call would only 401.
-      setFormError('Sign-in is not available yet. Please ask the school office for help.');
-      formErrorRef.current?.focus();
+      await apiPost<LoginResponse>('/api/auth/login', {
+        schoolId: import.meta.env.VITE_SCHOOL_ID ?? '1',
+        phone: phone.trim(),
+        password,
+      });
+      await refresh();
+      const state = location.state as { from?: unknown } | null;
+      navigate(intendedPath(state?.from), { replace: true });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setFormError('Invalid credentials');
+      } else if (error instanceof ApiError) {
+        setFormError(error.message);
+      } else {
+        setFormError('Sign-in failed. Please try again.');
+      }
+      requestAnimationFrame(() => formErrorRef.current?.focus());
     } finally {
       setIsSubmitting(false);
     }
