@@ -1,3 +1,5 @@
+import type { QueueItem } from '../types';
+
 // Thin fetch wrapper. Auth routes (/api/auth/*) are wired; other pages
 // still render empty states and leave TODOs where fetches go.
 // Base URL comes from VITE_API_BASE_URL; empty means "same origin" and the
@@ -56,4 +58,19 @@ export function apiGet<T>(path: string): Promise<T> {
 
 export function apiPost<T>(path: string, body: unknown): Promise<T> {
   return apiFetch<T>(path, { method: 'POST', body: JSON.stringify(body) });
+}
+
+export interface QueueResponse {
+  items: QueueItem[];
+  counts: {
+    green: number;
+    amber: number;
+    red: number;
+  };
+}
+
+export function getQueue(schoolId: string): Promise<QueueResponse> {
+  return apiGet<QueueResponse>(
+    `/api/queue?schoolId=${encodeURIComponent(schoolId)}`,
+  );
 }
