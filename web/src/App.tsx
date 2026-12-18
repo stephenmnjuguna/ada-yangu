@@ -8,6 +8,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { PaymentDetailPage } from './pages/PaymentDetailPage';
 import { QueuePage } from './pages/QueuePage';
 import { StatementPage } from './pages/StatementPage';
+
 export function App() {
   return (
     <BrowserRouter>
@@ -16,10 +17,10 @@ export function App() {
           <Route element={<Layout />}>
             <Route index element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/statement/:token" element={<StatementPage />} />
             <Route element={<RequireAuth />}>
               <Route path="/queue" element={<QueuePage />} />
               <Route path="/payments/:paymentId" element={<PaymentDetailPage />} />
-              <Route path="/statement/:token" element={<StatementPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
