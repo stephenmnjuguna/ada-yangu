@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: adayangu_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install backend deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check (backend)
+        run: pnpm exec tsc --noEmit
+
+      - name: Run backend tests
+        env:
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: adayangu_lab
+          PGHOST: localhost
+          PGPORT: 5432
+        run: pnpm exec vitest run --maxWorkers=1 --no-file-parallelism
+
+      - name: Install frontend deps
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Frontend type check + build
+        working-directory: web
+        run: |
+          pnpm exec tsc --noEmit
+          pnpm run build
