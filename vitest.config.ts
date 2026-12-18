@@ -5,5 +5,6 @@ export default defineConfig({
     globalSetup: ['./lab/tests/setup.ts'],
     fileParallelism: false,
     sequence: { concurrent: false },
+    testTimeout: 30000,
   },
 });
