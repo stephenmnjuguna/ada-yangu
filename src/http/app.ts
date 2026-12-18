@@ -6,6 +6,7 @@ import { paymentsRouter } from './routes/payments';
 import { studentsRouter } from './routes/students';
 import { healthRouter } from './routes/health';
 import { authRouter } from './routes/auth';
+import { statementsRouter } from './routes/statements';
 
 export const app = express();
 
@@ -18,6 +19,8 @@ app.use('/api/auth', authRouter);
 app.use('/api/queue', queueRouter);
 app.use('/api/payments', paymentsRouter);
 app.use('/api/students', studentsRouter);
+app.use('/api/students', studentsRouter);
+app.use('/api/statements', statementsRouter);
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   const message = err.message || 'Internal error';
