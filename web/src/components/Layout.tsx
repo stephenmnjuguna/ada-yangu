@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 export function Layout() {
@@ -16,6 +16,12 @@ export function Layout() {
       setIsLoggingOut(false);
     }
   }
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `text-sm font-semibold text-white ${
+      isActive ? 'underline underline-offset-4' : 'hover:underline'
+    } focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-emerald-900`;
+
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <a
@@ -33,17 +39,27 @@ export function Layout() {
             </p>
           </div>
           {user !== null && (
-            <div className="flex items-center gap-3">
-              <p className="text-sm font-semibold text-emerald-50">{user.name}</p>
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={isLoggingOut}
-                aria-label={`Log out ${user.name}`}
-                className="border border-emerald-100 bg-emerald-800 px-3 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-white"
-              >
-                {isLoggingOut ? 'Logging out…' : 'Logout'}
-              </button>
+            <div className="flex flex-wrap items-center gap-4">
+              <nav aria-label="Main navigation" className="flex items-center gap-4">
+                <NavLink to="/queue" className={navLinkClass}>
+                  Payments
+                </NavLink>
+                <NavLink to="/retention" className={navLinkClass}>
+                  Learner support
+                </NavLink>
+              </nav>
+              <div className="flex items-center gap-3">
+                <p className="text-sm font-semibold text-emerald-50">{user.name}</p>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  aria-label={`Log out ${user.name}`}
+                  className="border border-emerald-100 bg-emerald-800 px-3 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-white"
+                >
+                  {isLoggingOut ? 'Logging out…' : 'Logout'}
+                </button>
+              </div>
             </div>
           )}
         </div>

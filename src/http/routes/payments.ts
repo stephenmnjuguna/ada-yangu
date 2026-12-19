@@ -3,6 +3,9 @@ import { confirmPayment } from '../../ledger/confirm';
 import { requireAuth } from '../../auth/middleware';
 import { pool } from '../../db/pool';
 import { classifyPayment } from '../../review/classify';
+import { computeStudentBalance } from '../../ledger/balance';
+import { enqueueSms } from '../../notify/outbox';
+import { smsPaymentConfirmed } from '../../notify/templates';
 
 export const paymentsRouter = Router();
 
@@ -19,7 +22,7 @@ paymentsRouter.post('/:paymentId/confirm', requireAuth, async (req, res, next) =
     }
 
     const p = await pool.query(
-      'SELECT school_id FROM incoming_payments WHERE payment_id = $1',
+      'SELECT school_id, external_ref, payer_phone FROM incoming_payments WHERE payment_id = $1',
       [req.params.paymentId]
     );
     if (p.rows.length === 0) {
@@ -36,6 +39,51 @@ paymentsRouter.post('/:paymentId/confirm', requireAuth, async (req, res, next) =
       actorId: b.actorId,
       allocations: b.allocations,
     });
+
+    // SMS after the ledger commit — best-effort, never fail the confirm.
+    // For each allocation, send one "confirmed" SMS to the payer.
+    try {
+      const paymentPayerPhone = p.rows[0].payer_phone as string | null;
+      const paymentExternalRef = String(p.rows[0].external_ref);
+      if (paymentPayerPhone) {
+        const school = await pool.query(
+          'SELECT name FROM schools WHERE school_id = $1',
+          [req.user!.schoolId]
+        );
+        const schoolName = school.rows[0]?.name ?? 'School';
+
+        const studentIds = result.allocations.map((a) => a.studentId);
+        const sr = await pool.query(
+          'SELECT student_id, name FROM students WHERE student_id = ANY($1::bigint[])',
+          [studentIds]
+        );
+        const nameById = new Map<string, string>();
+        for (const row of sr.rows) {
+          nameById.set(String(row.student_id), row.name);
+        }
+
+        for (const alloc of result.allocations) {
+          const studentName = nameById.get(alloc.studentId) ?? '';
+          const bal = await computeStudentBalance(alloc.studentId);
+          const body = smsPaymentConfirmed({
+            schoolName,
+            studentName,
+            amountMinor: alloc.amountMinor,
+            balanceMinor: Number(bal.balanceMinor),
+            mpesaRef: paymentExternalRef,
+          });
+          await enqueueSms({
+            phone: paymentPayerPhone,
+            body,
+            templateName: 'payment_confirmed',
+            context: { paymentId: req.params.paymentId, studentId: alloc.studentId },
+          });
+        }
+      }
+    } catch {
+      // SMS is a side effect — never let it fail a confirmed payment.
+    }
+
     res.json(result);
   } catch (err) {
     next(err);
