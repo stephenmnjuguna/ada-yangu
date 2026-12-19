@@ -146,3 +146,42 @@ export interface LoginResponse {
 export interface MeResponse {
   user: AuthUser;
 }
+
+export type RetentionStatus =
+  | 'PAID'
+  | 'ON_TRACK'
+  | 'AT_RISK'
+  | 'SILENT'
+  | 'NO_ACTIVITY';
+
+export interface RetentionItem {
+  studentId: string;
+  admissionNo: string;
+  studentName: string;
+  obligationMinor: string;
+  paidMinor: string;
+  balanceMinor: string;
+  depositCount: number;
+  lastDepositAt: string | null;
+  daysSinceLastDeposit: number | null;
+  daysSinceFirstDeposit: number | null;
+  status: RetentionStatus;
+  statusReason: string;
+}
+
+export interface RetentionResponse {
+  items: RetentionItem[];
+  counts: {
+    paid: number;
+    onTrack: number;
+    atRisk: number;
+    silent: number;
+    noActivity: number;
+  };
+  term: {
+    termId: string;
+    name: string;
+    endDate: string;
+    daysRemaining: number;
+  } | null;
+}
