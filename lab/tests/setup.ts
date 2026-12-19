@@ -12,6 +12,7 @@ export default async function setup() {
   await pool.query(`
     DROP TABLE IF EXISTS
       entries,
+      sms_outbox,
       statement_tokens,
       payment_allocations, ledger_entries, incoming_payments, provider_events,
       fee_adjustments, fee_bills, fee_structures,
@@ -27,6 +28,7 @@ export default async function setup() {
     '004_constraints.sql',
     '005_sessions.sql',
     '006_statement_tokens.sql',
+    '007_sms_outbox.sql',
   ]) {
     const sql = readFileSync(join(__dirname, '..', '..', 'db', 'migrations', file), 'utf8');
     await pool.query(sql);
