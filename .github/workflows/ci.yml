@@ -60,3 +60,17 @@ jobs:
         run: |
           pnpm exec tsc --noEmit
           pnpm run build
+
+      - name: Install Playwright browsers
+        working-directory: web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Playwright smoke test
+        working-directory: web
+        env:
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: adayangu_lab
+          PGHOST: localhost
+          PGPORT: 5432
+        run: pnpm run test:e2e
