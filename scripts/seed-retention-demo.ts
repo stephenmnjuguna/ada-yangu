@@ -2,7 +2,7 @@ import { pool } from '../src/db/pool';
 import { createUser } from '../src/auth/user';
 import { confirmPayment } from '../src/ledger/confirm';
 
-await pool.query('TRUNCATE schools RESTART IDENTITY CASCADE');
+await pool.query('TRUNCATE sms_outbox, schools RESTART IDENTITY CASCADE');
 
 const school = await pool.query(
   `INSERT INTO schools (name, paybill_shortcode) VALUES ('Kwa Njenga Primary', '123456') RETURNING school_id`

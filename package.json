@@ -6,7 +6,7 @@
    "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "dev": "tsx src/http/server.ts",
+    "dev": "tsx watch src/http/server.ts",
     "seed": "tsx scripts/seed-pilot.ts",
     "seed:retention-demo": "tsx scripts/seed-retention-demo.ts",
     "seed:demo": "tsx scripts/seed-pilot.ts && tsx scripts/seed-retention-demo.ts"
