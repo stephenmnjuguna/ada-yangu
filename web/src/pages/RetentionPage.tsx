@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import { apiGet } from '../api/client';
+import { apiGet, apiPost } from '../api/client';
 import { formatKes } from '../lib/format';
 import type { RetentionItem, RetentionResponse } from '../types';
 
@@ -26,6 +26,8 @@ export function RetentionPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [sendResult, setSendResult] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,6 +47,28 @@ export function RetentionPage() {
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [authLoading, user?.schoolId, retryCount]);
+
+  async function handleSendNudges() {
+    setSending(true);
+    setSendResult(null);
+    try {
+      const r = await apiPost<{
+        scanned: number;
+        enqueued: number;
+        skippedNoPhone: number;
+        skippedCooldown: number;
+      }>('/api/retention/silence-alerts', {});
+      setSendResult(
+        `Scanned ${r.scanned} silent · ${r.enqueued} SMS queued · ${r.skippedCooldown} in cooldown · ${r.skippedNoPhone} no phone`,
+      );
+    } catch (e: unknown) {
+      setSendResult(
+        e instanceof Error ? e.message : 'Could not send nudges.',
+      );
+    } finally {
+      setSending(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -104,6 +128,22 @@ export function RetentionPage() {
           </div>
         ))}
       </dl>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={handleSendNudges}
+          disabled={sending || counts.silent === 0}
+          className="bg-emerald-800 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-emerald-900 focus:ring-offset-2"
+        >
+          {sending ? 'Sending…' : 'Send reminders to silent parents'}
+        </button>
+        {sendResult !== null && (
+          <p className="text-sm text-stone-800" role="status">
+            {sendResult}
+          </p>
+        )}
+      </div>
 
       <h2 className="mt-8 text-lg font-bold text-stone-950">Learners</h2>
 
