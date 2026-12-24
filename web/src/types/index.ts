@@ -185,3 +185,13 @@ export interface RetentionResponse {
     daysRemaining: number;
   } | null;
 }
+
+export interface SmsOutboxRow {
+  outboxId: string;
+  phone: string;
+  body: string;
+  templateName: string;
+  status: 'PENDING' | 'SENT' | 'FAILED' | 'SKIPPED';
+  attempts: number;
+  createdAt: string;
+}

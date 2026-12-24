@@ -7,8 +7,9 @@ import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PaymentDetailPage } from './pages/PaymentDetailPage';
 import { QueuePage } from './pages/QueuePage';
-import { StatementPage } from './pages/StatementPage';
 import { RetentionPage } from './pages/RetentionPage';
+import { SmsLogPage } from './pages/SmsLogPage';
+import { StatementPage } from './pages/StatementPage';
 
 export function App() {
   return (
@@ -22,7 +23,8 @@ export function App() {
             <Route element={<RequireAuth />}>
               <Route path="/queue" element={<QueuePage />} />
               <Route path="/payments/:paymentId" element={<PaymentDetailPage />} />
- 	      <Route path="/retention" element={<RetentionPage />} />
+              <Route path="/retention" element={<RetentionPage />} />
+              <Route path="/sms-log" element={<SmsLogPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>

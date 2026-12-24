@@ -47,6 +47,9 @@ export function Layout() {
                 <NavLink to="/retention" className={navLinkClass}>
                   Learner support
                 </NavLink>
+                <NavLink to="/sms-log" className={navLinkClass}>
+                  SMS log
+                </NavLink>
               </nav>
               <div className="flex items-center gap-3">
                 <p className="text-sm font-semibold text-emerald-50">{user.name}</p>
