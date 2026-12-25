@@ -4,7 +4,6 @@ test.describe('AdaYangu smoke', () => {
   test('bursar login → queue → retention → logout', async ({ page }) => {
     await page.goto('/login');
 
-    await page.getByLabel(/school/i).fill('1');
     await page.getByLabel(/phone/i).fill('254700000555');
     await page.getByLabel(/password/i).fill('bursar-pass-2026');
     await page.getByRole('button', { name: /log.?in|sign.?in/i }).click();
@@ -47,7 +46,6 @@ test.describe('AdaYangu smoke', () => {
   test('parent statement link opens without login', async ({ page, browser }) => {
     // Log in as the bursar
     await page.goto('/login');
-    await page.getByLabel(/school/i).fill('1');
     await page.getByLabel(/phone/i).fill('254700000555');
     await page.getByLabel(/password/i).fill('bursar-pass-2026');
     await page.getByRole('button', { name: /log.?in|sign.?in/i }).click();
